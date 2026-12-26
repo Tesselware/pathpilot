@@ -1,0 +1,11 @@
+A:\20ads\03-pathpilot\src\PathPilot.Core\bin\Debug\net8.0\PathPilot.Core.deps.json
+A:\20ads\03-pathpilot\src\PathPilot.Core\bin\Debug\net8.0\PathPilot.Core.dll
+A:\20ads\03-pathpilot\src\PathPilot.Core\bin\Debug\net8.0\PathPilot.Core.pdb
+A:\20ads\03-pathpilot\src\PathPilot.Core\obj\Debug\net8.0\PathPilot.Core.GeneratedMSBuildEditorConfig.editorconfig
+A:\20ads\03-pathpilot\src\PathPilot.Core\obj\Debug\net8.0\PathPilot.Core.AssemblyInfoInputs.cache
+A:\20ads\03-pathpilot\src\PathPilot.Core\obj\Debug\net8.0\PathPilot.Core.AssemblyInfo.cs
+A:\20ads\03-pathpilot\src\PathPilot.Core\obj\Debug\net8.0\PathPilot.Core.csproj.CoreCompileInputs.cache
+A:\20ads\03-pathpilot\src\PathPilot.Core\obj\Debug\net8.0\PathPilot.Core.dll
+A:\20ads\03-pathpilot\src\PathPilot.Core\obj\Debug\net8.0\refint\PathPilot.Core.dll
+A:\20ads\03-pathpilot\src\PathPilot.Core\obj\Debug\net8.0\PathPilot.Core.pdb
+A:\20ads\03-pathpilot\src\PathPilot.Core\obj\Debug\net8.0\ref\PathPilot.Core.dll

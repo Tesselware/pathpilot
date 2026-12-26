@@ -1,0 +1,37 @@
+name: PathPilot Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  release-package:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Restore
+        run: dotnet restore .\PathPilot.sln
+
+      - name: Build
+        run: dotnet build .\PathPilot.sln --configuration Release --no-restore
+
+      - name: Test
+        run: dotnet test .\PathPilot.sln --configuration Release --no-build --no-restore
+
+      - name: Package portable ZIP
+        shell: pwsh
+        run: .\scripts\package.ps1 -Force
+
+      - name: Upload release package
+        uses: actions/upload-artifact@v4
+        with:
+          name: PathPilot-0.1.0-win-x64
+          path: release/PathPilot-0.1.0-win-x64.zip

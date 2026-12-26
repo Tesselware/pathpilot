@@ -1,0 +1,101 @@
+{
+  "version": 4,
+  "targets": {
+    "net8.0-windows": {
+      "PathPilot.Core/0.1.0": {
+        "type": "project",
+        "framework": ".NETCoreApp,Version=v8.0",
+        "compile": {
+          "bin/placeholder/PathPilot.Core.dll": {}
+        },
+        "runtime": {
+          "bin/placeholder/PathPilot.Core.dll": {}
+        }
+      }
+    }
+  },
+  "libraries": {
+    "PathPilot.Core/0.1.0": {
+      "type": "project",
+      "path": "../PathPilot.Core/PathPilot.Core.csproj",
+      "msbuildProject": "../PathPilot.Core/PathPilot.Core.csproj"
+    }
+  },
+  "projectFileDependencyGroups": {
+    "net8.0-windows": [
+      "PathPilot.Core >= 0.1.0"
+    ]
+  },
+  "packageFolders": {
+    "C:\\Users\\su\\.nuget\\packages\\": {}
+  },
+  "project": {
+    "version": "0.1.0",
+    "restore": {
+      "projectUniqueName": "A:\\20ads\\03-pathpilot\\src\\PathPilot\\PathPilot.csproj",
+      "projectName": "PathPilot",
+      "projectPath": "A:\\20ads\\03-pathpilot\\src\\PathPilot\\PathPilot.csproj",
+      "packagesPath": "C:\\Users\\su\\.nuget\\packages\\",
+      "outputPath": "A:\\20ads\\03-pathpilot\\src\\PathPilot\\obj\\",
+      "projectStyle": "PackageReference",
+      "configFilePaths": [
+        "C:\\Users\\su\\AppData\\Roaming\\NuGet\\NuGet.Config"
+      ],
+      "originalTargetFrameworks": [
+        "net8.0-windows"
+      ],
+      "sources": {
+        "https://api.nuget.org/v3/index.json": {}
+      },
+      "frameworks": {
+        "net8.0-windows": {
+          "framework": "net8.0-windows7.0",
+          "targetAlias": "net8.0-windows",
+          "projectReferences": {
+            "A:\\20ads\\03-pathpilot\\src\\PathPilot.Core\\PathPilot.Core.csproj": {
+              "projectPath": "A:\\20ads\\03-pathpilot\\src\\PathPilot.Core\\PathPilot.Core.csproj"
+            }
+          }
+        }
+      },
+      "warningProperties": {
+        "allWarningsAsErrors": true,
+        "warnAsError": [
+          "NU1605"
+        ]
+      },
+      "restoreAuditProperties": {
+        "enableAudit": "true",
+        "auditLevel": "low",
+        "auditMode": "direct"
+      },
+      "SdkAnalysisLevel": "10.0.400"
+    },
+    "frameworks": {
+      "net8.0-windows": {
+        "framework": "net8.0-windows7.0",
+        "targetAlias": "net8.0-windows",
+        "imports": [
+          "net461",
+          "net462",
+          "net47",
+          "net471",
+          "net472",
+          "net48",
+          "net481"
+        ],
+        "assetTargetFallback": true,
+        "warn": true,
+        "frameworkReferences": {
+          "Microsoft.NETCore.App": {
+            "privateAssets": "all"
+          },
+          "Microsoft.WindowsDesktop.App.WPF": {
+            "privateAssets": "none"
+          }
+        },
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.405/PortableRuntimeIdentifierGraph.json"
+      }
+    }
+  }
+}

@@ -1,0 +1,7 @@
+A:\20ads\03-pathpilot\release\publish\win-x64\PathPilot.exe
+A:\20ads\03-pathpilot\release\publish\win-x64\PathPilot.dll
+A:\20ads\03-pathpilot\release\publish\win-x64\PathPilot.deps.json
+A:\20ads\03-pathpilot\release\publish\win-x64\PathPilot.runtimeconfig.json
+A:\20ads\03-pathpilot\release\publish\win-x64\PathPilot.pdb
+A:\20ads\03-pathpilot\release\publish\win-x64\PathPilot.Core.dll
+A:\20ads\03-pathpilot\release\publish\win-x64\PathPilot.Core.pdb
