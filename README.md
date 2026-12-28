@@ -1,4 +1,6 @@
 # PathPilot 0.1.0
+[Product page](https://tesselware.github.io/site/apps/pathpilot/) · [Latest release](https://github.com/Tesselware/pathpilot/releases/latest) · [Actions](https://github.com/Tesselware/pathpilot/actions)
+
 
 PathPilot показывает содержимое локальных папок Windows в интерфейсе Fluent UI с вкладками, поиском и панелью сведений. Это read-only файловый менеджер Tesselware Labs.
 
@@ -65,5 +67,6 @@ dotnet publish .\src\PathPilot\PathPilot.csproj `
 ## Ограничение среды
 
 WinUI 3 workload не был установлен в рабочей среде. Поэтому MVP использует WPF на .NET 8 с нативным окном Windows и локальными Fluent-токенами без внешней UI-библиотеки.
+
 
 
