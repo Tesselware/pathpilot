@@ -4,7 +4,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
-        Title="PathPilot 0.1.0 · Tesselware Labs"
+        Title="PathPilot 0.2.0 · Tesselware Labs"
         Width="1440"
         Height="900"
         MinWidth="1100"
@@ -87,6 +87,7 @@
                     <ColumnDefinition Width="150" />
                     <ColumnDefinition Width="44" />
                     <ColumnDefinition Width="44" />
+                    <ColumnDefinition Width="44" />
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Grid.Column="0"
@@ -141,7 +142,7 @@
                 </Grid>
 
                 <TextBlock Grid.Column="3"
-                           Text="Открыто только чтение"
+                           Text="Локальный режим"
                            Foreground="{DynamicResource TextMutedBrush}"
                            FontSize="11"
                            HorizontalAlignment="Right"
@@ -156,6 +157,13 @@
                     <TextBlock Text="{Binding ThemeGlyph}" />
                 </Button>
                 <Button Grid.Column="5"
+                        Style="{StaticResource IconButtonStyle}"
+                        ToolTip="Настройки"
+                        Click="SettingsButton_Click"
+                        FontWeight="SemiBold">
+                    <TextBlock Text="⚙" />
+                </Button>
+                <Button Grid.Column="6"
                         Style="{StaticResource IconButtonStyle}"
                         ToolTip="Горячие клавиши"
                         Click="HelpButton_Click"
@@ -241,6 +249,56 @@
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
 
+                        <TextBlock Text="ИЗБРАННОЕ"
+                                   FontSize="10"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextSubtleBrush}"
+                                   Margin="12,18,0,8" />
+                        <ItemsControl ItemsSource="{Binding Favorites}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Style="{StaticResource SidebarButtonStyle}"
+                                            Command="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType={x:Type Window}}}"
+                                            CommandParameter="{Binding}"
+                                            ToolTip="{Binding Hint}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="28" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Glyph}" Foreground="{DynamicResource AccentBrush}" />
+                                            <TextBlock Grid.Column="1" Text="{Binding Title}" />
+                                        </Grid>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <TextBlock Text="НЕДАВНИЕ"
+                                   FontSize="10"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextSubtleBrush}"
+                                   Margin="12,18,0,8" />
+                        <ItemsControl ItemsSource="{Binding RecentLocations}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Style="{StaticResource SidebarButtonStyle}"
+                                            Command="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType={x:Type Window}}}"
+                                            CommandParameter="{Binding}"
+                                            ToolTip="{Binding Hint}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="28" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Glyph}" Foreground="{DynamicResource TextMutedBrush}" />
+                                            <TextBlock Grid.Column="1" Text="{Binding Title}" />
+                                        </Grid>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
                         <Border Height="1"
                                 Background="{DynamicResource BorderBrush}"
                                 Margin="8,18" />
@@ -283,7 +341,7 @@
                                 <TextBlock Text="Спокойный Windows"
                                            FontWeight="SemiBold"
                                            FontSize="12" />
-                                <TextBlock Text="PathPilot бережно показывает содержимое папок и не меняет файлы в MVP."
+                                <TextBlock Text="PathPilot показывает локальные папки и подтверждает изменения через preview."
                                            TextWrapping="Wrap"
                                            Foreground="{DynamicResource TextMutedBrush}"
                                            FontSize="11"
@@ -360,6 +418,27 @@
                         </StackPanel>
                         <StackPanel Orientation="Horizontal"
                                     DockPanel.Dock="Right">
+                            <Button Style="{StaticResource PrimaryButtonStyle}"
+                                    Click="NewFolderButton_Click"
+                                    ToolTip="Новая папка · Ctrl+Shift+N"
+                                    Margin="0,0,8,0">
+                                <TextBlock Text="+  Папка" />
+                            </Button>
+                            <Button Style="{StaticResource ToolButtonStyle}"
+                                    Click="RenameButton_Click"
+                                    ToolTip="Переименовать · F2">
+                                <TextBlock Text="Переименовать" />
+                            </Button>
+                            <Button Style="{StaticResource ToolButtonStyle}"
+                                    Click="DeleteButton_Click"
+                                    ToolTip="Удалить с резервной копией · Delete">
+                                <TextBlock Text="Удалить" />
+                            </Button>
+                            <Button Style="{StaticResource ToolButtonStyle}"
+                                    Command="{Binding UndoCommand}"
+                                    ToolTip="Отменить последнюю операцию · Ctrl+Z">
+                                <TextBlock Text="↶ Undo" />
+                            </Button>
                             <Button Style="{StaticResource ToolButtonStyle}"
                                     Command="{Binding ToggleInspectorCommand}"
                                     ToolTip="Показать или скрыть панель сведений">
@@ -377,6 +456,8 @@
                     <ListView x:Name="FileList"
                               ItemsSource="{Binding VisibleEntries}"
                               SelectedItem="{Binding SelectedEntry, Mode=TwoWay}"
+                              SelectionMode="Extended"
+                              SelectionChanged="FileList_SelectionChanged"
                               MouseDoubleClick="FileList_MouseDoubleClick"
                               KeyDown="FileList_KeyDown">
                         <ListView.View>
@@ -618,7 +699,7 @@
                     <TextBlock Text="Готово"
                                Foreground="{DynamicResource TextMutedBrush}"
                                FontSize="11" />
-                    <TextBlock Text=" · v0.1.0 · Только чтение"
+                    <TextBlock Text=" · v0.2.0 · Локальный режим"
                                Foreground="{DynamicResource TextSubtleBrush}"
                                FontSize="11" />
                 </StackPanel>
@@ -633,3 +714,4 @@
         </Border>
     </Grid>
 </Window>
+

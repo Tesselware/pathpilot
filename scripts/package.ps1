@@ -11,8 +11,8 @@ $ErrorActionPreference = 'Stop'
 
 $ProjectRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $PublishPath = [IO.Path]::GetFullPath((Join-Path $ProjectRoot "release/publish/$Runtime"))
-$StagePath = [IO.Path]::GetFullPath((Join-Path $ProjectRoot "release/staging/PathPilot-0.1.0-$Runtime"))
-$ZipPath = [IO.Path]::GetFullPath((Join-Path $ProjectRoot "release/PathPilot-0.1.0-$Runtime.zip"))
+$StagePath = [IO.Path]::GetFullPath((Join-Path $ProjectRoot "release/staging/PathPilot-0.2.0-$Runtime"))
+$ZipPath = [IO.Path]::GetFullPath((Join-Path $ProjectRoot "release/PathPilot-0.2.0-$Runtime.zip"))
 
 function Assert-InProject {
     param([Parameter(Mandatory)][string]$Path)
@@ -74,3 +74,4 @@ if (Test-Path -LiteralPath $releaseReadme -PathType Leaf) {
 
 Compress-Archive -Path (Join-Path $StagePath '*') -DestinationPath $ZipPath -CompressionLevel Optimal
 Write-Output "Created portable package $ZipPath"
+

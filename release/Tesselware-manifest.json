@@ -1,21 +1,25 @@
 {
   "brand": "Tesselware Labs",
   "product": "03-pathpilot",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "platform": "win-x64",
   "artifacts": [
     {
       "kind": "portable-zip",
-      "path": "release\\PathPilot-0.1.0-win-x64.zip",
-      "sha256": "62AE5DF7A9C5CFD4CD6F34DBE698DE2827F37FD88038E3640D8EB31B394DD235",
-      "bytes": 118408
+      "path": "release\\PathPilot-0.2.0-win-x64.zip",
+      "sha256": "74160B03993F5E24DD93801E38394E3318D58C7C3B1CF1E1F40C4BB7AE1553E1",
+      "bytes": 144544
     },
     {
       "kind": "installer-exe",
-      "path": "release\\installer\\PathPilot-0.1.0-win-x64-setup.exe",
-      "sha256": "DC109CC644598631310F688F6069C2B9774FA0024010D5E446429FD0952171C4",
-      "bytes": 2187568
+      "path": "release\\installer\\PathPilot-0.2.0-win-x64-setup.exe",
+      "sha256": "09ED82C7F45EBAD01FCFC4180D96625AA226D025ECB0DAE7F36C26E005AC52ED",
+      "bytes": 303104
     }
   ],
-  "generatedAt": "2026-12-26T04:08:57.2110623Z"
+  "installerSource": "installer\\PathPilot.iss",
+  "installerFallback": "installer\\PathPilot.sed",
+  "installerCompilerAvailable": true,
+  "installerCompiler": "IExpress",
+  "generatedAt": "2026-12-28T08:19:23.892028Z"
 }

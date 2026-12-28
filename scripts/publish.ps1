@@ -53,9 +53,9 @@ $publishArguments = @(
     '--runtime', $Runtime,
     '--self-contained', $selfContainedValue,
     '--output', $OutputPath,
-    '/p:Version=0.1.0',
-    '/p:AssemblyVersion=0.1.0.0',
-    '/p:FileVersion=0.1.0.0'
+    '/p:Version=0.2.0',
+    '/p:AssemblyVersion=0.2.0.0',
+    '/p:FileVersion=0.2.0.0'
 )
 
 & dotnet @publishArguments
@@ -70,4 +70,5 @@ foreach ($metadataFile in @('README.md', 'LICENSE', 'PRIVACY.md')) {
     }
 }
 
-Write-Output "Published PathPilot 0.1.0 to $OutputPath"
+Write-Output "Published PathPilot 0.2.0 to $OutputPath"
+

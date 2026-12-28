@@ -1,8 +1,8 @@
-# PathPilot 0.1.0
+# PathPilot 0.2.0
 [Product page](https://tesselware.github.io/site/apps/pathpilot/) · [Latest release](https://github.com/Tesselware/pathpilot/releases/latest) · [Actions](https://github.com/Tesselware/pathpilot/actions)
 
 
-PathPilot показывает содержимое локальных папок Windows в интерфейсе Fluent UI с вкладками, поиском и панелью сведений. Это read-only файловый менеджер Tesselware Labs.
+PathPilot показывает содержимое локальных папок Windows в интерфейсе Fluent UI с вкладками, поиском и панелью сведений. Версия 0.2.0 также поддерживает подтверждённые операции создания папок, rename и удаления с backup/undo.
 
 ## Текущий MVP
 
@@ -12,15 +12,20 @@ PathPilot показывает содержимое локальных папо�
 - домашняя папка, Desktop, Documents, Downloads, Pictures, Music и Videos;
 - список файлов и папок с датой изменения и размером;
 - поиск по имени в текущем каталоге;
-- read-only inspector;
+- inspector выбранного элемента;
 - loading, empty и error states;
+- preview, confirmation, backup и undo для файловых операций;
+- multi-select и PathPilot clipboard для copy/cut/paste;
+- локальные настройки, recent paths и favorites;
+- профиль и compact mode;
+- onboarding первого запуска и локальный error log;
 - клавиатурные сочетания `Ctrl+L`, `Ctrl+T`, `Ctrl+W`, `Alt+Left`, `Alt+Right` и `F5`.
 
-Изменение файлов, запуск внешних приложений, корзина, сетевые источники и синхронизация пока отключены.
+Запуск внешних приложений, сетевые источники и синхронизация пока отключены. Write-операции доступны только через preview и confirmation dialog.
 
 ## Бренд и версия
 
-PathPilot выпускается под временным брендом Tesselware Labs. Версия MVP — `0.1.0`.
+PathPilot выпускается под временным брендом Tesselware Labs. Версия MVP — `0.2.0`.
 
 ## Требования
 
@@ -42,7 +47,7 @@ dotnet run --project .\src\PathPilot\PathPilot.csproj
 dotnet test .\PathPilot.sln
 ```
 
-Unit-тесты покрывают read-only перечисление каталога, сортировку папок перед файлами и сообщение об отсутствующем каталоге.
+Unit-тесты покрывают перечисление каталога, сортировку папок перед файлами, missing directory, операции и persistence.
 
 ## Release build
 
@@ -58,15 +63,17 @@ dotnet publish .\src\PathPilot\PathPilot.csproj `
 
 - `docs/architecture.md` описывает слои, Windows API и план данных.
 - `docs/ux-ui.md` описывает Fluent UI, состояния и клавиатурную навигацию.
-- `docs/threat-model.md` фиксирует безопасные границы read-only MVP.
+- `docs/threat-model.md` фиксирует безопасные границы локального write-flow.
 - `ROADMAP.md` содержит порядок следующих этапов.
 - `LICENSE` содержит лицензию MIT.
 - `PRIVACY.md` описывает локальную обработку данных.
+- `RELEASE_NOTES_0.2.0.md` перечисляет изменения релиза.
 - `installer/README.md` описывает portable и Inno Setup варианты.
 
 ## Ограничение среды
 
-WinUI 3 workload не был установлен в рабочей среде. Поэтому MVP использует WPF на .NET 8 с нативным окном Windows и локальными Fluent-токенами без внешней UI-библиотеки.
+WinUI 3 workload не был установлен в рабочей среде. Поэтому релиз использует WPF на .NET 8 с нативным окном Windows и локальными Fluent-токенами без внешней UI-библиотеки.
+
 
 
 

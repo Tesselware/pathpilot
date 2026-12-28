@@ -1,4 +1,4 @@
-# Visual QA PathPilot 0.1.0
+# Visual QA PathPilot 0.2.0
 
 Проверка выполнена на Windows с release-бинарником `src/PathPilot/bin/Release/net8.0-windows/PathPilot.exe`. Все действия выполнялись в локальном read-only режиме.
 
@@ -6,7 +6,7 @@
 
 | Сценарий | Результат | Наблюдение |
 | --- | --- | --- |
-| Чистый запуск | PASS | Окно открылось с заголовком `PathPilot 0.1.0 · Tesselware Labs`, домашняя папка загрузилась в список. |
+| Чистый запуск | PASS | Окно открылось с заголовком `PathPilot 0.2.0 · Tesselware Labs`, домашняя папка загрузилась в список. |
 | Light theme | PASS | Светлые поверхности, синий акцент, читаемый текст и видимый focus state отображаются в AX-дереве окна. |
 | Dark theme | PASS | Запуск `PathPilot.exe --dark` переключает кнопку на `Светлая тема` и glyph `☼`, что подтверждает выбранную dark theme. |
 | Навигация в папку | PASS | Двойной клик по каталогу обновляет вкладку и breadcrumb. |
@@ -17,7 +17,12 @@
 | Help window | PASS | Кнопка `?` открывает модальное окно со списком сочетаний и read-only режимом. |
 | Workspace control | PASS | ComboBox и боковой элемент рабочего пространства присутствуют в AX-дереве и связаны с `SelectWorkspaceCommand`. |
 | Loading and error states | CODE REVIEW | XAML содержит loading overlay, error card и `Повторить`. Вручную отказ в доступе не воспроизводился на текущем профиле, unit-тесты сервиса покрывают missing directory. |
-| Portable ZIP launch | PASS | ZIP распакован во временную папку, `PathPilot.exe` запустился с заголовком 0.1.0, после smoke-check процесс закрыт. |
+| Portable ZIP launch | PASS | ZIP распакован во временную папку, `PathPilot.exe` запустился с заголовком 0.2.0, после smoke-check процесс закрыт. |
+| Settings window | PASS | Настройки открывают профиль, theme selector, compact mode, hidden files и write-flow policy. |
+| Write toolbar | PASS | AX-дерево содержит `Папка`, `Переименовать`, `Удалить` и disabled `Undo` без выбранной операции. |
+| Settings persistence | CODE REVIEW | `SettingsService` сохраняет theme, compact mode, hidden files, recent paths, favorites и tabs в атомарный JSON. |
+| Onboarding | CODE REVIEW | Первый запуск показывает welcome window и сохраняет `HasCompletedOnboarding`. |
+| Installer EXE | PASS | IExpress создал `release/installer/PathPilot-0.2.0-win-x64-setup.exe` размером 303104 байта. |
 
 ## Клавиатурные проверки
 
@@ -43,10 +48,13 @@ Resolution=1920x1080
 1. Удалён пустой button `•••`, который не имел команды.
 2. Кнопка `?` получила рабочее окно справки.
 3. Элемент рабочего пространства получил `SelectWorkspaceCommand`.
-4. Добавлена версия `0.1.0` в title, status bar и справку.
+4. Добавлена версия `0.2.0` в title, status bar и справку.
 5. Проверочный `ListView` сохраняет колонки в release UI и не показывает `FileEntry.ToString()`.
 6. Release запуск после проверки закрывается без оставленного процесса.
+7. Версия поднята до 0.2.0, добавлены operation service и settings persistence.
+8. Добавлены multi-select, clipboard hotkeys и onboarding.
 
 ## Ограничения проверки
 
 Computer Use иногда выводит screenshot другого активного окна, хотя AX state привязан к PathPilot. Поэтому визуальные выводы опираются на AX state, живое окно PathPilot и ручную проверку состояний. Системный DPI не изменялся.
+

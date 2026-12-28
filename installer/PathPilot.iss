@@ -1,5 +1,5 @@
 #define MyAppName "Tesselware PathPilot"
-#define MyAppVersion "0.1.0"
+#define MyAppVersion "0.2.0"
 #define MyAppPublisher "Tesselware Labs"
 #define MyAppExeName "PathPilot.exe"
 
@@ -13,15 +13,15 @@ DefaultGroupName=Tesselware\PathPilot
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 OutputDir=..\release\installer
-OutputBaseFilename=PathPilot-0.1.0-win-x64-setup
+OutputBaseFilename=PathPilot-0.2.0-win-x64-setup
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
 ArchitecturesInstallIn64BitMode=x64
 UninstallDisplayName={#MyAppName}
-VersionInfoVersion=0.1.0.0
+VersionInfoVersion=0.2.0.0
 VersionInfoCompany={#MyAppPublisher}
-VersionInfoDescription=Read-only Windows file manager
+VersionInfoDescription=Local Windows file manager with confirmed operations
 LicenseFile=..\LICENSE
 
 [Files]
@@ -36,3 +36,4 @@ Name: "desktopicon"; Description: "Создать ярлык на рабочем
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "Запустить PathPilot"; Flags: nowait postinstall skipifsilent
+

@@ -13,6 +13,9 @@ namespace PathPilot.ViewModels;
 public sealed class MainViewModel : INotifyPropertyChanged
 {
     private readonly IFileSystemService _fileSystemService;
+    private readonly FileOperationService _operationService;
+    private readonly SettingsService _settingsService;
+    private readonly AppSettings _settings;
     private readonly string _homePath;
     private CancellationTokenSource? _loadCancellation;
     private TabState? _activeTab;
@@ -23,10 +26,19 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private bool _isDarkTheme;
     private bool _initialized;
     private WorkspaceChoice? _activeWorkspace;
+    private string? _undoToken;
+    private readonly List<string> _clipboardPaths = new();
+    private bool _clipboardIsCut;
 
-    public MainViewModel(IFileSystemService fileSystemService)
+    public MainViewModel(
+        IFileSystemService fileSystemService,
+        FileOperationService? operationService = null,
+        SettingsService? settingsService = null)
     {
         _fileSystemService = fileSystemService;
+        _operationService = operationService ?? new FileOperationService();
+        _settingsService = settingsService ?? new SettingsService();
+        _settings = _settingsService.Load();
         _homePath = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
 
         Locations = new ObservableCollection<SidebarLocation>(BuildLocations());
@@ -52,6 +64,16 @@ public sealed class MainViewModel : INotifyPropertyChanged
         ToggleThemeCommand = new RelayCommand(_ => ToggleTheme());
         ToggleInspectorCommand = new RelayCommand(_ => ToggleInspector());
         SelectWorkspaceCommand = new RelayCommand(parameter => SelectWorkspace(parameter as WorkspaceChoice));
+        UndoCommand = new AsyncRelayCommand(_ => UndoLastOperationAsync(), _ => CanUndo);
+
+        Favorites = new ObservableCollection<SidebarLocation>(
+            _settings.FavoritePaths
+                .Where(Directory.Exists)
+                .Select(path => new SidebarLocation(Path.GetFileName(path), path, "★", "Избранное")));
+        RecentLocations = new ObservableCollection<SidebarLocation>(
+            _settings.RecentPaths
+                .Where(Directory.Exists)
+                .Select(path => new SidebarLocation(Path.GetFileName(path), path, "◷", "Недавнее место")));
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -62,9 +84,15 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     public ObservableCollection<FileEntry> VisibleEntries { get; } = new();
 
+    public ObservableCollection<FileEntry> SelectedEntries { get; } = new();
+
     public ObservableCollection<SidebarLocation> Locations { get; }
 
     public ObservableCollection<WorkspaceChoice> Workspaces { get; }
+
+    public ObservableCollection<SidebarLocation> Favorites { get; }
+
+    public ObservableCollection<SidebarLocation> RecentLocations { get; }
 
     public RelayCommand NewTabCommand { get; }
 
@@ -89,6 +117,69 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public RelayCommand ToggleInspectorCommand { get; }
 
     public RelayCommand SelectWorkspaceCommand { get; }
+
+    public AsyncRelayCommand UndoCommand { get; }
+
+    public FileOperationService Operations => _operationService;
+
+    public bool IsDarkThemeConfigured => string.Equals(_settings.Theme, "dark", StringComparison.OrdinalIgnoreCase);
+
+    public bool CompactMode
+    {
+        get => _settings.CompactMode;
+        set
+        {
+            if (_settings.CompactMode == value)
+            {
+                return;
+            }
+
+            _settings.CompactMode = value;
+            OnPropertyChanged();
+            SaveSettings();
+        }
+    }
+
+    public bool ShowHiddenFiles
+    {
+        get => _settings.ShowHiddenFiles;
+        set
+        {
+            if (_settings.ShowHiddenFiles == value)
+            {
+                return;
+            }
+
+            _settings.ShowHiddenFiles = value;
+            OnPropertyChanged();
+            SyncVisibleEntries();
+            SaveSettings();
+        }
+    }
+
+    public bool CanUndo => !string.IsNullOrWhiteSpace(_undoToken);
+
+    public string CurrentProfileName => _settings.ActiveProfile;
+
+    public bool IsFirstRun => !_settings.HasCompletedOnboarding;
+
+    public void CompleteOnboarding()
+    {
+        _settings.HasCompletedOnboarding = true;
+        SaveSettings();
+        OnPropertyChanged(nameof(IsFirstRun));
+    }
+
+    public string SelectionSummary => SelectedEntries.Count switch
+    {
+        0 => "Ничего не выбрано",
+        1 => "Выбран 1 элемент",
+        _ => $"Выбрано элементов: {SelectedEntries.Count}"
+    };
+
+    public string ClipboardSummary => _clipboardPaths.Count == 0
+        ? "Буфер пуст"
+        : _clipboardIsCut ? $"Вырезано элементов: {_clipboardPaths.Count}" : $"Скопировано элементов: {_clipboardPaths.Count}";
 
     public TabState? ActiveTab
     {
@@ -236,7 +327,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public string SelectedSummary => SelectedEntry is null
         ? "Выберите элемент в списке, чтобы увидеть его свойства."
         : SelectedEntry.IsDirectory
-            ? "Папка доступна для просмотра. Изменение содержимого отключено в MVP."
+            ? "Папка доступна для просмотра. Изменения требуют preview и подтверждения."
             : "Файл доступен для просмотра в списке. Запуск внешних приложений отключён в MVP.";
 
     public async Task InitializeAsync()
@@ -272,9 +363,24 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     private void CreateInitialTab()
     {
-        var tab = new TabState(_homePath);
-        Tabs.Add(tab);
-        ActiveTab = tab;
+        var savedWorkspace = _settings.Workspaces.FirstOrDefault();
+        var savedPaths = savedWorkspace?.Tabs
+            .Where(Directory.Exists)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList() ?? new List<string>();
+
+        if (savedPaths.Count == 0)
+        {
+            savedPaths.Add(_homePath);
+        }
+
+        foreach (var path in savedPaths)
+        {
+            Tabs.Add(new TabState(path));
+        }
+
+        var activeIndex = Math.Clamp(savedWorkspace?.ActiveTabIndex ?? 0, 0, Tabs.Count - 1);
+        ActiveTab = Tabs[activeIndex];
     }
 
     private void CreateTab()
@@ -284,6 +390,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         ActiveTab = tab;
         _ = LoadTabAsync(tab);
         CloseTabCommand.RaiseCanExecuteChanged();
+        SaveSettings();
     }
 
     private void SelectTab(TabState? tab)
@@ -294,6 +401,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         }
 
         ActiveTab = tab;
+        SaveSettings();
         if (tab.Entries.Count == 0 && tab.ErrorMessage is null && !tab.IsLoading)
         {
             _ = LoadTabAsync(tab);
@@ -317,12 +425,14 @@ public sealed class MainViewModel : INotifyPropertyChanged
         }
 
         CloseTabCommand.RaiseCanExecuteChanged();
+        SaveSettings();
     }
 
     private async Task NavigateFromSidebarAsync(SidebarLocation? location)
     {
         if (location is not null && ActiveTab is not null)
         {
+            RememberRecent(location.Path);
             await NavigateAsync(ActiveTab, location.Path, addToHistory: true);
         }
     }
@@ -410,9 +520,11 @@ public sealed class MainViewModel : INotifyPropertyChanged
         }
 
         tab.SetPath(normalizedPath);
+        RememberRecent(normalizedPath);
         tab.ErrorMessage = null;
         tab.NotifyHistoryChanged();
         SelectedEntry = null;
+        SaveSettings();
         await LoadTabAsync(tab);
     }
 
@@ -480,6 +592,12 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
         foreach (var entry in entries)
         {
+            if ((!ShowHiddenFiles && entry.IsHidden) ||
+                (query.Length > 0 && !entry.Name.Contains(query, StringComparison.CurrentCultureIgnoreCase)))
+            {
+                continue;
+            }
+
             if (query.Length == 0 || entry.Name.Contains(query, StringComparison.CurrentCultureIgnoreCase))
             {
                 VisibleEntries.Add(entry);
@@ -509,6 +627,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
         }
 
         _isDarkTheme = isDarkTheme;
+        _settings.Theme = isDarkTheme ? "dark" : "light";
+        SaveSettings();
         OnPropertyChanged(nameof(ThemeButtonLabel));
         OnPropertyChanged(nameof(ThemeGlyph));
         ThemeChanged?.Invoke(this, _isDarkTheme);
@@ -525,6 +645,159 @@ public sealed class MainViewModel : INotifyPropertyChanged
         if (workspace is not null)
         {
             ActiveWorkspace = workspace;
+        }
+    }
+
+    public IReadOnlyList<string> GetSelectedPaths()
+    {
+        return SelectedEntries.Count > 0
+            ? SelectedEntries.Select(entry => entry.FullPath).ToArray()
+            : SelectedEntry is null ? Array.Empty<string>() : [SelectedEntry.FullPath];
+    }
+
+    public void SetSelection(IEnumerable<FileEntry> entries)
+    {
+        SelectedEntries.Clear();
+        foreach (var entry in entries.Distinct())
+        {
+            SelectedEntries.Add(entry);
+        }
+
+        SelectedEntry = SelectedEntries.FirstOrDefault();
+        OnPropertyChanged(nameof(SelectionSummary));
+    }
+
+    public void CopySelection(bool cut)
+    {
+        var paths = GetSelectedPaths();
+        _clipboardPaths.Clear();
+        _clipboardPaths.AddRange(paths);
+        _clipboardIsCut = cut;
+        StatusText = cut ? "Элементы готовы к перемещению." : "Элементы скопированы в буфер PathPilot.";
+        OnPropertyChanged(nameof(ClipboardSummary));
+    }
+
+    public FileOperationPreview? BuildPastePreview()
+    {
+        if (_clipboardPaths.Count == 0 || ActiveTab is null)
+        {
+            return null;
+        }
+
+        return _clipboardIsCut
+            ? _operationService.PreviewMove(_clipboardPaths, ActiveTab.Path)
+            : _operationService.PreviewCopy(_clipboardPaths, ActiveTab.Path);
+    }
+
+    public void ClearClipboard()
+    {
+        _clipboardPaths.Clear();
+        _clipboardIsCut = false;
+        OnPropertyChanged(nameof(ClipboardSummary));
+    }
+
+    public async Task<FileOperationResult> ExecuteOperationAsync(FileOperationPreview preview)
+    {
+        var result = await _operationService.ExecuteAsync(preview);
+        _undoToken = result.UndoToken;
+        StatusText = result.Message;
+        OnPropertyChanged(nameof(CanUndo));
+        UndoCommand.RaiseCanExecuteChanged();
+        SaveSettings();
+
+        if (preview.Kind == FileOperationKind.Move && _clipboardIsCut)
+        {
+            ClearClipboard();
+        }
+
+        if (ActiveTab is not null)
+        {
+            await LoadTabAsync(ActiveTab);
+        }
+
+        return result;
+    }
+
+    public async Task UndoLastOperationAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_undoToken))
+        {
+            return;
+        }
+
+        var token = _undoToken;
+        _undoToken = null;
+        await _operationService.UndoAsync(token);
+        StatusText = "Последняя операция отменена.";
+        OnPropertyChanged(nameof(CanUndo));
+        UndoCommand.RaiseCanExecuteChanged();
+
+        if (ActiveTab is not null)
+        {
+            await LoadTabAsync(ActiveTab);
+        }
+    }
+
+    public void RememberRecent(string path)
+    {
+        if (!Directory.Exists(path))
+        {
+            return;
+        }
+
+        _settings.RecentPaths.RemoveAll(item => string.Equals(item, path, StringComparison.OrdinalIgnoreCase));
+        _settings.RecentPaths.Insert(0, path);
+        if (_settings.RecentPaths.Count > 12)
+        {
+            _settings.RecentPaths.RemoveRange(12, _settings.RecentPaths.Count - 12);
+        }
+
+        RecentLocations.Clear();
+        foreach (var recentPath in _settings.RecentPaths.Where(Directory.Exists))
+        {
+            RecentLocations.Add(new SidebarLocation(Path.GetFileName(recentPath), recentPath, "◷", "Недавнее место"));
+        }
+
+        SaveSettings();
+    }
+
+    public void ToggleFavorite(string path)
+    {
+        if (_settings.FavoritePaths.Any(item => string.Equals(item, path, StringComparison.OrdinalIgnoreCase)))
+        {
+            _settings.FavoritePaths.RemoveAll(item => string.Equals(item, path, StringComparison.OrdinalIgnoreCase));
+        }
+        else
+        {
+            _settings.FavoritePaths.Insert(0, path);
+        }
+
+        Favorites.Clear();
+        foreach (var favoritePath in _settings.FavoritePaths.Where(Directory.Exists))
+        {
+            Favorites.Add(new SidebarLocation(Path.GetFileName(favoritePath), favoritePath, "★", "Избранное"));
+        }
+
+        SaveSettings();
+    }
+
+    private void SaveSettings()
+    {
+        try
+        {
+            var workspace = _settings.Workspaces.FirstOrDefault() ?? new WorkspaceSettings();
+            if (!_settings.Workspaces.Contains(workspace))
+            {
+                _settings.Workspaces.Add(workspace);
+            }
+
+            workspace.Tabs = Tabs.Select(tab => tab.Path).ToList();
+            workspace.ActiveTabIndex = Math.Max(0, ActiveTab is null ? 0 : Tabs.IndexOf(ActiveTab));
+            _settingsService.Save(_settings);
+        }
+        catch (IOException)
+        {
+            StatusText = "Настройки не удалось сохранить.";
         }
     }
 
