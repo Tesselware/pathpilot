@@ -1,3 +1,6 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Tesselware/.github/main/assets/tesselware-mark.svg" width="72" alt="Tesselware" />
+</p>
 # PathPilot 0.2.0
 [Product page](https://tesselware.github.io/site/apps/pathpilot/) · [Latest release](https://github.com/Tesselware/pathpilot/releases/latest) · [Actions](https://github.com/Tesselware/pathpilot/actions)
 
